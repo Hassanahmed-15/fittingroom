@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Ruler, Sparkles, Upload } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Ruler, Sparkles, Upload } from "lucide-react";
 import { products } from "../data/products.js";
 import { useCart } from "../context/CartContext.jsx";
 import { formatPrice } from "../utils/money.js";
+import { requestTryOn } from "../api/tryon.js";
 
 const steps = ["Upload", "Measure", "Preview"];
 
@@ -17,6 +18,12 @@ export default function FittingRoom() {
   const [preview, setPreview] = useState("");
   const [measurements, setMeasurements] = useState({ height: "", weight: "", chest: "", waist: "" });
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+
+  // Try-on generation state. A real FASHN run takes ~5-17s, so we surface
+  // loading and error states rather than assuming an instant result.
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState("");
+  const [resultUrl, setResultUrl] = useState("");
 
   const onUpload = (event) => {
     const file = event.target.files?.[0];
@@ -32,6 +39,35 @@ export default function FittingRoom() {
   };
 
   const canNext = step === 0 ? Boolean(photoName) : step === 1 ? measurements.height && measurements.weight : true;
+
+  // Call the backend (FASHN) with the uploaded photo + selected garment, then
+  // advance to the preview step on success.
+  const handleGenerate = async () => {
+    if (generating) return;
+    setError("");
+    setGenerating(true);
+    try {
+      const imageUrl = await requestTryOn({
+        modelImage: preview, // user photo, already a base64 data URI
+        garmentImage: product.images[0], // local product asset -> inlined by the client
+      });
+      setResultUrl(imageUrl);
+      setStep(2);
+    } catch (err) {
+      setError(err.message || "Something went wrong generating your try-on.");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleNext = () => {
+    if (!canNext) return;
+    if (step === 1) {
+      handleGenerate();
+      return;
+    }
+    setStep((current) => current + 1);
+  };
 
   const handleAddToCart = () => {
     addToCart({
@@ -81,8 +117,8 @@ export default function FittingRoom() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_0.95fr]">
           <div className="border border-ink/10 bg-white p-4 shadow-soft">
-            {step === 2 && preview ? (
-              <TryOnPreview preview={preview} product={product} />
+            {step === 2 && resultUrl ? (
+              <TryOnPreview resultUrl={resultUrl} product={product} />
             ) : (
               <div className="bg-oat p-4">
                 <img src={product.images[0]} alt={product.name} className="aspect-[3/4] w-full object-contain object-center" />
@@ -154,6 +190,18 @@ export default function FittingRoom() {
                   <Field label="Chest (cm)" value={measurements.chest} onChange={setMeasurement("chest")} placeholder="95" />
                   <Field label="Waist (cm)" value={measurements.waist} onChange={setMeasurement("waist")} placeholder="80" />
                 </div>
+
+                {generating && (
+                  <div className="mt-6 flex items-center gap-3 border border-copper/30 bg-copper/10 p-4 text-sm font-bold text-copper">
+                    <Loader2 size={18} className="animate-spin" />
+                    Generating your try-on… this usually takes 5–17 seconds.
+                  </div>
+                )}
+                {error && (
+                  <div className="mt-6 border border-red-300 bg-red-50 p-4 text-sm font-bold text-red-700">
+                    {error}
+                  </div>
+                )}
               </div>
             )}
 
@@ -210,11 +258,19 @@ export default function FittingRoom() {
               {step < 2 && (
                 <button
                   type="button"
-                  onClick={() => canNext && setStep((current) => current + 1)}
-                  disabled={!canNext}
+                  onClick={handleNext}
+                  disabled={!canNext || generating}
                   className="btn btn-dark flex-1 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {step === 1 ? <><Ruler size={16} /> Generate Preview</> : "Continue"}
+                  {step === 1 ? (
+                    generating ? (
+                      <><Loader2 size={16} className="animate-spin" /> Generating…</>
+                    ) : (
+                      <><Ruler size={16} /> Generate Preview</>
+                    )
+                  ) : (
+                    "Continue"
+                  )}
                 </button>
               )}
             </div>
@@ -225,13 +281,13 @@ export default function FittingRoom() {
   );
 }
 
-function TryOnPreview({ preview, product }) {
+function TryOnPreview({ resultUrl, product }) {
   return (
     <div className="grid gap-4 bg-stonewash p-4 sm:grid-cols-[1fr_0.72fr]">
       <div className="relative overflow-hidden bg-white">
-        <img src={preview} alt="Generated try-on reference" className="aspect-[3/4] w-full object-contain p-3" />
+        <img src={resultUrl} alt="Generated virtual try-on" className="aspect-[3/4] w-full object-contain p-3" />
         <div className="absolute left-3 top-3 bg-ink px-3 py-1 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-stonewash">
-          Preview
+          Try-on
         </div>
       </div>
       <div className="flex flex-col justify-between bg-oat p-4">
@@ -241,7 +297,7 @@ function TryOnPreview({ preview, product }) {
         </div>
         <img src={product.images[0]} alt={product.name} className="my-4 aspect-[3/4] w-full object-contain" />
         <p className="text-sm font-bold text-clay/80">
-          The product is paired with your reference photo for a quick try-on preview.
+          Your photo wearing {product.name}, generated by the virtual try-on.
         </p>
       </div>
     </div>
