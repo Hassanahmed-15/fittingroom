@@ -253,6 +253,34 @@ fittingroom/
 
 ---
 
+## Deploying the frontend to Vercel
+
+The frontend ships with [`frontend/vercel.json`](frontend/vercel.json) (Vite
+preset + SPA rewrite so client-side routes don't 404 on refresh). Because the
+app lives in a subfolder, point Vercel at it:
+
+1. **Import the repo** into Vercel (New Project → import `fittingroom`).
+2. **Set Root Directory to `frontend`** (Project Settings → General → Root
+   Directory). Vercel then auto-detects Vite — build `npm run build`, output
+   `dist`.
+3. **Add an env var** `VITE_API_URL` = your deployed backend URL
+   (Project Settings → Environment Variables). Without it the app falls back to
+   `http://localhost:3000`, which won't exist in production.
+4. **Deploy.**
+
+> The backend is a long-running Express server and is **not** part of the Vercel
+> deploy — host it separately (Render, Railway, Fly.io, a VM, etc.), set its
+> `FASHN_API_KEY` and `ALLOWED_ORIGIN` (= your Vercel domain), then put that
+> backend URL in `VITE_API_URL`.
+
+Local production preview:
+
+```bash
+cd frontend && npm run build && npm run preview
+```
+
+---
+
 ## Troubleshooting
 
 | Symptom | Cause / fix |
