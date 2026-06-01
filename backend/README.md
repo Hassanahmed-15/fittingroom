@@ -92,6 +92,24 @@ curl -X POST http://localhost:3000/api/tryon \
 > Replace the two URLs with any public person photo + garment image you have.
 > Expect a ~5–17s wait, then `{ "imageUrl": "https://...", "cached": false }`.
 
+### Smoke test
+
+With the backend running (and `FASHN_API_KEY` set), run:
+
+```bash
+npm run smoke
+```
+
+It POSTs a known-good public person + garment image to `/api/tryon` twice,
+prints each result `imageUrl` and `cached` flag, confirms the second call is a
+near-instant cache hit, and exits non-zero with a clear message if either call
+fails or times out. The script needs no API key of its own — it relies on the
+running backend. Override the defaults with CLI args:
+
+```bash
+npm run smoke -- <model_image_url> <garment_image_url>
+```
+
 ## Notes / TODOs
 
 - **Cache** is in-memory (keyed by a hash of the two images) and **resets on
