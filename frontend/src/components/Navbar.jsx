@@ -16,8 +16,8 @@ export default function Navbar() {
   const { totals } = useCart();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/10 bg-stonewash/90 backdrop-blur">
-      <div className="overflow-hidden bg-ink py-2 text-stonewash">
+    <header className="sticky top-0 z-50 border-b border-[#282320]/10 bg-[#f5f1ea]/92 backdrop-blur">
+      <div className="overflow-hidden bg-[#282320] py-2 text-[#f5f1ea]">
         <div className="marquee-track text-[0.68rem] font-semibold uppercase tracking-[0.28em]">
           {Array.from({ length: 2 }).map((_, b) => (
             <span key={b} className="inline-flex">
@@ -29,41 +29,41 @@ export default function Navbar() {
         </div>
       </div>
 
-      <div className="wrap grid h-20 grid-cols-[1fr_auto_1fr] items-center">
+      <div className="wrap grid h-20 grid-cols-[auto_1fr_auto] items-center gap-5">
         <div className="flex items-center gap-6">
           <button className="md:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu">
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
-          <nav className="hidden gap-7 md:flex">
-            {links.map((l) => (
-              <NavLink
-                key={l.label}
-                to={l.to}
-                className={({ isActive }) =>
-                  `link-underline text-xs font-bold uppercase tracking-[0.14em] ${isActive ? "text-copper" : "text-ink"}`
-                }
-              >
-                {l.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-
-        <div className="justify-self-center">
           <Logo />
         </div>
 
+        <nav className="hidden justify-self-center rounded-full border border-[#282320]/10 bg-[#f5f1ea] px-6 py-3 shadow-[0_12px_30px_rgba(21,21,21,0.08)] md:flex md:gap-7">
+          {links.map((l) => (
+            <NavLink
+              key={l.label}
+              to={l.to}
+              className={({ isActive }) =>
+                `link-underline text-xs font-bold uppercase tracking-[0.14em] ${
+                  isActive ? "text-[#282320]" : "text-[#282320]"
+                }`
+              }
+            >
+              {l.label}
+            </NavLink>
+          ))}
+        </nav>
+
         <div className="flex items-center justify-end gap-4">
-          <Link to="/products" className="hidden text-ink hover:text-copper sm:block" aria-label="Search">
+          <Link to="/products" className="hidden text-[#282320] hover:text-[#282320] sm:block" aria-label="Search">
             <Search size={20} />
           </Link>
-          <Link to="/login" className="hidden text-ink hover:text-copper sm:block" aria-label="Account">
+          <Link to="/login" className="hidden text-[#282320] hover:text-[#282320] sm:block" aria-label="Account">
             <User size={20} />
           </Link>
-          <Link to="/cart" className="relative text-ink hover:text-copper" aria-label="Bag">
+          <Link to="/cart" className="relative text-[#282320] hover:text-[#282320]" aria-label="Bag">
             <ShoppingBag size={21} />
             {totals.count > 0 && (
-              <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-copper px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-[#282320] px-1 text-[10px] font-bold text-[#f5f1ea]">
                 {totals.count}
               </span>
             )}
@@ -72,7 +72,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <nav className="border-t border-ink/10 bg-stonewash md:hidden">
+        <nav className="border-t border-[#282320]/10 bg-[#f5f1ea] md:hidden">
           <div className="wrap grid py-3">
             {links.map((l) => (
               <NavLink
