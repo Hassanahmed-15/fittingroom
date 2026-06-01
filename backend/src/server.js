@@ -55,7 +55,7 @@ app.listen(PORT, () => {
       "[warn] FASHN_API_KEY is not set. Copy .env.example to .env and add your key."
     );
   }
-  console.log(`FASHN try-on backend listening on http://localhost:${PORT}`);
+  console.log(`FASHN try-on backend listening on port ${PORT}`);
   console.log(`Allowed CORS origins: ${allowedOrigins.join(", ")}`);
 });
 
