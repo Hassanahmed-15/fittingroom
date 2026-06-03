@@ -28,6 +28,13 @@ function getApiKey() {
   return apiKey;
 }
 
+function getTryOnOptions(body) {
+  const { category, garment_photo_type, mode } = body;
+  return Object.fromEntries(
+    Object.entries({ category, garment_photo_type, mode }).filter(([, value]) => value)
+  );
+}
+
 // --- Primary: synchronous long-poll -----------------------------------------
 // POST /api/tryon
 // Body: { model_image, garment_image }  (URLs or base64 data URIs)
@@ -43,6 +50,7 @@ router.post(
       apiKey,
       modelImage: model_image,
       garmentImage: garment_image,
+      options: getTryOnOptions(req.body),
     });
     res.json({ imageUrl, cached });
   })
@@ -61,6 +69,7 @@ router.post(
       apiKey,
       modelImage: model_image,
       garmentImage: garment_image,
+      options: getTryOnOptions(req.body),
     });
     res.json({ id });
   })

@@ -31,13 +31,25 @@ export async function toDataUri(src) {
  * @param {string} garmentImage - garment image (path/URL/data URI)
  * @returns {Promise<string>} the generated result image URL
  */
-export async function requestTryOn({ modelImage, garmentImage }) {
+export async function requestTryOn({
+  modelImage,
+  garmentImage,
+  category = "auto",
+  garmentPhotoType = "auto",
+  mode = "balanced",
+}) {
   const garment = await toDataUri(garmentImage);
 
   const res = await fetch(`${API_URL}/api/tryon`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model_image: modelImage, garment_image: garment }),
+    body: JSON.stringify({
+      model_image: modelImage,
+      garment_image: garment,
+      category,
+      garment_photo_type: garmentPhotoType,
+      mode,
+    }),
   });
 
   let data;
